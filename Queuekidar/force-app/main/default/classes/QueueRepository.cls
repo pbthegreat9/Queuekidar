@@ -30,8 +30,9 @@ public with sharing class QueueRepository {
               AND Service__c = :serviceId
               AND Queue_Status__c = 'Waiting'
             WITH USER_MODE
-            ORDER BY Queue_Position__c ASC NULLS LAST,
-                     CreatedDate ASC
+            ORDER BY Priority__c ASC,
+                Queue_Position__c ASC NULLS LAST,
+                CreatedDate ASC
             LIMIT 200
         ];
     }
