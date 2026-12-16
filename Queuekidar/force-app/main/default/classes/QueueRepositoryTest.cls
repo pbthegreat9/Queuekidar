@@ -52,4 +52,68 @@ private class QueueRepositoryTest {
 
         System.assertEquals(0, result.size());
     }
+
+    @IsTest
+static void testLockService() {
+    Service__c service = [
+        SELECT Id
+        FROM Service__c
+        LIMIT 1
+    ];
+
+    Test.startTest();
+
+    Service__c lockedService =
+        QueueRepository.lockService(service.Id);
+
+    Test.stopTest();
+
+    System.assertNotEquals(
+        null,
+        lockedService,
+        'The service should be retrieved and locked.'
+    );
+
+    System.assertEquals(
+        service.Id,
+        lockedService.Id
+    );
+}
+
+
+    @IsTest
+static void testCalculateEstimatedWait() {
+    List<Queue_Ticket__c> tickets =
+        new List<Queue_Ticket__c>{
+            new Queue_Ticket__c(
+                Priority__c = 'Emergency',
+                Queue_Status__c = 'Waiting'
+            ),
+            new Queue_Ticket__c(
+                Priority__c = 'High',
+                Queue_Status__c = 'Waiting'
+            ),
+            new Queue_Ticket__c(
+                Priority__c = 'Normal',
+                Queue_Status__c = 'Serving'
+            ),
+            new Queue_Ticket__c(
+                Priority__c = 'Normal',
+                Queue_Status__c = 'Waiting'
+            )
+        };
+
+    Decimal result =
+        QueueRepository.calculateEstimatedWait(
+            tickets,
+            'Normal',
+            15
+        );
+
+    System.assertEquals(
+        45,
+        result,
+        'Two higher-priority tickets and one serving ticket should count.'
+    );
+}
 }
